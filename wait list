@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>加入 LingoPop! 等候名单</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap');
+        body { 
+            font-family: 'Fredoka', sans-serif; 
+            background: radial-gradient(circle at top right, #EEF2FF, #FEFCE8);
+            min-height: 100vh;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            border: 2px solid #ffffff;
+        }
+        .float-animation { animation: floating 3s ease-in-out infinite; }
+        @keyframes floating {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center p-6">
+
+    <div id="app" class="w-full max-w-md">
+        <div v-if="!submitted" class="glass-card p-8 rounded-[40px] shadow-2xl">
+            <div class="text-center mb-8">
+                <div class="inline-block bg-pink-100 text-pink-600 px-4 py-1 rounded-full text-sm font-bold mb-4 tracking-widest uppercase">
+                    Early Access
+                </div>
+                <h1 class="text-4xl font-bold text-indigo-900 mb-2">LingoPop! 🍭</h1>
+                <p class="text-slate-500 italic">会画画、会讲故事的 AI 词典</p>
+            </div>
+
+            <form @submit.prevent="handleSubmit" class="space-y-5">
+                <div>
+                    <label class="block text-indigo-900 font-bold mb-2 ml-1">你的邮箱</label>
+                    <input v-model="email" type="email" required 
+                           placeholder="hello@example.com"
+                           class="w-full p-4 rounded-2xl border-2 border-indigo-50 focus:border-pink-400 focus:ring-0 outline-none transition-all">
+                </div>
+
+                <div>
+                    <label class="block text-indigo-900 font-bold mb-2 ml-1">邀请码</label>
+                    <div class="relative">
+                        <input v-model="inviteCode" type="text" required 
+                               placeholder="输入 8 位邀请码"
+                               class="w-full p-4 rounded-2xl border-2 border-indigo-50 focus:border-pink-400 focus:ring-0 outline-none transition-all uppercase">
+                        <i v-if="isCodeValid" class="fas fa-check-circle text-green-500 absolute right-4 top-5"></i>
+                    </div>
+                    <p v-if="error" class="text-red-500 text-xs mt-2 ml-1 font-bold">
+                        <i class="fas fa-exclamation-triangle mr-1"></i> {{ error }}
+                    </p>
+                </div>
+
+                <button type="submit" 
+                        :disabled="loading"
+                        class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-2xl shadow-lg shadow-indigo-200 transition-all transform hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50">
+                    <span v-if="!loading">申请加入 Waitlist <i class="fas fa-arrow-right ml-2"></i></span>
+                    <span v-else><i class="fas fa-circle-notch animate-spin"></i> 处理中...</span>
+                </button>
+            </form>
+
+            <p class="text-center text-slate-400 text-xs mt-8">
+                没有邀请码？关注我们的 Twitter 获取
+            </p>
+        </div>
+
+        <div v-else class="glass-card p-10 rounded-[40px] shadow-2xl text-center animate-fade-in">
+            <div class="w-24 h-24 bg-green-100 text-green-500 rounded-full flex items-center justify-center mx-auto mb-6 float-animation">
+                <i class="fas fa-rocket text-4xl"></i>
+            </div>
+            <h2 class="text-3xl font-bold text-indigo-900 mb-4">你已在名单中！</h2>
+            <p class="text-slate-600 mb-8 leading-relaxed">
+                感谢对 LingoPop 的关注！<br>
+                确认信已发送至 <strong class="text-indigo-600">{{ email }}</strong>。<br>
+                当正式版开启时，我们会第一时间通过 AI 给你发消息。
+            </p>
+            <button @click="submitted = false" class="text-indigo-500 font-bold hover:underline">
+                返回
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const { createApp } = Vue
+        createApp({
+            data() {
+                return {
+                    email: '',
+                    inviteCode: '',
+                    loading: false,
+                    submitted: false,
+                    error: '',
+                    // 这里设置你想要的邀请码
+                    validCodes: ['LINGO2026', 'ALPHATEST', 'GEMINI']
+                }
+            },
+            computed: {
+                isCodeValid() {
+                    return this.validCodes.includes(this.inviteCode.toUpperCase());
+                }
+            },
+            methods: {
+                async handleSubmit() {
+                    this.error = '';
+                    
+                    // 1. 校验邀请码
+                    if (!this.isCodeValid) {
+                        this.error = '邀请码无效，请检查大小写或联系管理员。';
+                        return;
+                    }
+
+                    this.loading = true;
+                    
+                    // 模拟网络请求
+                    setTimeout(() => {
+                        this.loading = false;
+                        this.submitted = true;
+                        console.log('Waitlist Data:', { email: this.email, code: this.inviteCode });
+                    }, 1500);
+                }
+            }
+        }).mount('#app')
+    </script>
+</body>
+</html>
